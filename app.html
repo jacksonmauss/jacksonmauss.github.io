@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackson's Golf Challenge</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f7f5ef;
+    font-family: Arial, sans-serif;
+    color: #18382b;
+    text-align: center;
+}
+
+header {
+    background: #18382b;
+    color: white;
+    padding: 35px 20px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    margin: 10px;
+}
+
+header a {
+    color: white;
+}
+
+.game {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    background: #eceee6;
+    padding: 15px;
+    border-radius: 8px;
+    gap: 15px;
+}
+
+.course {
+    height: 240px;
+    background: repeating-linear-gradient(
+        90deg, #79a65b 0px, #79a65b 45px,
+        #8ab66b 45px, #8ab66b 90px);
+    border: 12px solid #52664a;
+    border-radius: 50px;
+    position: relative;
+    margin: 25px 0;
+    overflow: hidden;
+}
+
+.green {
+    position: absolute;
+    right: 3%;
+    top: 20%;
+    width: 24%;
+    height: 60%;
+    background: #b9d99a;
+    border-radius: 50%;
+}
+
+.flag {
+    position: absolute;
+    right: 12%;
+    top: 35%;
+    font-size: 45px;
+}
+
+.ball {
+    position: absolute;
+    left: 5%;
+    top: 65%;
+    width: 15px;
+    height: 15px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 1px 3px 5px #333;
+    transition: left 1s, top 1s;
+}
+
+.controls {
+    text-align: left;
+    max-width: 450px;
+    margin: auto;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+select, input {
+    width: 100%;
+    margin: 12px 0;
+}
+
+select {
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+}
+
+input {
+    accent-color: #18382b;
+}
+
+button {
+    background: #18382b;
+    color: white;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 8px;
+}
+
+button:hover {
+    background: #52664a;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#result {
+    background: #f0eadc;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    line-height: 1.7;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #18382b;
+    color: white;
+}
+
+footer {
+    padding: 25px;
+    background: #18382b;
+    color: white;
+}
+
+footer a {
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <p>JACKSON MAUSS | GOLF</p>
+    <h1>The Nine-Hole Challenge</h1>
+    <p>Choose your club. Read the wind. Hit your target.</p>
+    <a href="scratch.html">Return to Golf Page</a>
+</header>
+
+<div class="game">
+
+<h2>Closest to the Pin</h2>
+
+<p>Try to land as close to the flag as possible.
+Earn up to 100 points per hole across nine holes.</p>
+
+<div class="stats">
+    <div>Hole<br><strong id="hole">1 / 9</strong></div>
+    <div>Distance<br><strong id="distance"></strong></div>
+    <div>Wind<br><strong id="wind"></strong></div>
+    <div>Total Score<br><strong id="score">0</strong></div>
+</div>
+
+<div class="course">
+    <div class="green"></div>
+    <div class="flag">&#9971;</div>
+    <div class="ball" id="ball"></div>
+</div>
+
+<div class="controls">
+
+<label for="club">Choose Your Golf Club</label>
+
+<select id="club">
+    <option value="280">Driver - 280 yards</option>
+    <option value="245">3 Wood - 245 yards</option>
+    <option value="215">Hybrid - 215 yards</option>
+    <option value="195">5 Iron - 195 yards</option>
+    <option value="170" selected>7 Iron - 170 yards</option>
+    <option value="145">9 Iron - 145 yards</option>
+    <option value="125">Pitching Wedge - 125 yards</option>
+    <option value="95">Sand Wedge - 95 yards</option>
+</select>
+
+<label for="power">
+    Swing Power: <span id="powerValue">85</span>%
+</label>
+
+<input type="range" id="power"
+       min="20" max="100" value="85"
+       oninput="document.getElementById('powerValue').textContent=this.value">
+
+<label for="aim">
+    Aim Adjustment: <span id="aimValue">0</span> yards
+</label>
+
+<input type="range" id="aim"
+       min="-30" max="30" value="0"
+       oninput="document.getElementById('aimValue').textContent=this.value">
+
+</div>
+
+<button id="hitButton" onclick="hitShot()">Hit Shot</button>
+
+<button id="nextButton" onclick="nextHole()" disabled>
+Next Hole
+</button>
+
+<button onclick="restart()">Restart Game</button>
+
+<div id="result" aria-live="polite">
+Select your club and adjust your power and aim.
+Negative aim means left. Positive aim means right.
+</div>
+
+<h2>Your Scorecard</h2>
+
+<table>
+<thead>
+<tr>
+    <th>Hole</th>
+    <th>Target</th>
+    <th>Miss Distance</th>
+    <th>Points</th>
+</tr>
+</thead>
+<tbody id="scorecard"></tbody>
+</table>
+
+</div>
+
+<footer>
+    <p>Jackson Mauss | Golf Challenge</p>
+    <a href="scratch.html">Golf Page</a> |
+    <a href="index.html">Homepage</a>
+</footer>
+
+<script>
+let hole = 1;
+let score = 0;
+let distance;
+let wind;
+let direction;
+let shotTaken = false;
+
+const directions = [
+    "Headwind",
+    "Tailwind",
+    "Left to Right",
+    "Right to Left"
+];
+
+function setupHole() {
+    distance = Math.floor(Math.random() * 186) + 85;
+    wind = Math.floor(Math.random() * 16) + 2;
+
+    direction = directions[
+        Math.floor(Math.random() * directions.length)
+    ];
+
+    shotTaken = false;
+
+    document.getElementById("hole").textContent = hole + " / 9";
+
+    document.getElementById("distance").textContent =
+        distance + " yards";
+
+    document.getElementById("wind").textContent =
+        wind + " mph " + direction;
+
+    document.getElementById("ball").style.left = "5%";
+    document.getElementById("ball").style.top = "65%";
+
+    document.getElementById("hitButton").disabled = false;
+    document.getElementById("nextButton").disabled = true;
+
+    document.getElementById("result").textContent =
+        "Choose your club and account for the wind.";
+}
+
+function hitShot() {
+    if (shotTaken) return;
+    shotTaken = true;
+
+    let club = Number(document.getElementById("club").value);
+    let power = Number(document.getElementById("power").value);
+    let aim = Number(document.getElementById("aim").value);
+
+    let carry = club * power / 100;
+    let sideways = aim;
+
+    if (direction === "Headwind") carry -= wind * 1.5;
+    if (direction === "Tailwind") carry += wind * 1.5;
+    if (direction === "Left to Right") sideways += wind * 1.2;
+    if (direction === "Right to Left") sideways -= wind * 1.2;
+
+    carry += Math.random() * 6 - 3;
+    sideways += Math.random() * 4 - 2;
+
+    let error = Math.sqrt(
+        Math.pow(carry - distance, 2) +
+        Math.pow(sideways, 2)
+    );
+
+    let points = Math.max(0, Math.round(100 - error * 3));
+
+    score += points;
+
+    let position = Math.min(95, Math.max(5, 5 + carry / distance * 80));
+
+    document.getElementById("ball").style.left = position + "%";
+
+    document.getElementById("ball").style.top =
+        Math.min(90, Math.max(5, 55 + sideways)) + "%";
+
+    let message;
+
+    if (error < 3) message = "Incredible shot!";
+    else if (error < 10) message = "Great approach!";
+    else if (error < 25) message = "Nice effort!";
+    else message = "Time to adjust your strategy.";
+
+    document.getElementById("result").innerHTML =
+        "<strong>" + message + "</strong><br>" +
+        "Shot distance: " + Math.round(carry) + " yards<br>" +
+        "Distance from pin: " + error.toFixed(1) + " yards<br>" +
+        "Points earned: " + points + " / 100";
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("scorecard").innerHTML +=
+        "<tr><td>" + hole + "</td><td>" + distance +
+        " yd</td><td>" + error.toFixed(1) +
+        " yd</td><td>" + points + "</td></tr>";
+
+    document.getElementById("hitButton").disabled = true;
+
+    if (hole < 9) {
+        document.getElementById("nextButton").disabled = false;
+    } else {
+        document.getElementById("result").innerHTML +=
+            "<hr><strong>Round Complete!</strong><br>" +
+            "Final Score: " + score + " / 900<br>" +
+            (score >= 750 ? "Tour-level performance!" :
+             score >= 500 ? "Excellent round!" :
+             "Keep practicing and try again!");
+    }
+}
+
+function nextHole() {
+    if (!shotTaken || hole >= 9) return;
+    hole++;
+    setupHole();
+}
+
+function restart() {
+    hole = 1;
+    score = 0;
+    document.getElementById("score").textContent = 0;
+    document.getElementById("scorecard").innerHTML = "";
+    setupHole();
+}
+
+setupHole();
+</script>
+
+</body>
+</html>
